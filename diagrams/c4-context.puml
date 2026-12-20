@@ -1,0 +1,19 @@
+@startuml MedConnect_Context
+!define PERSON rectangle
+left to right direction
+PERSON "Patient" as patient
+PERSON "Clinician" as clinician
+PERSON "Clinic Administrator" as admin
+rectangle "MedConnect System" as medconnect {
+  rectangle "Telehealth & Clinic Workflow Platform" as core
+}
+rectangle "Identity Provider\n(Auth0 / Keycloak)" as idp
+rectangle "Communication Gateway\n(Twilio / SendGrid)" as comms
+cloud "Cloud Object Store\n(AWS S3)" as storage
+patient --> core : Book appointments\nJoin consultations
+clinician --> core : Consultations\nClinical notes / prescriptions
+admin --> core : Clinic configuration\nScheduling / analytics
+core --> idp : Authenticate users
+core --> comms : SMS / email notifications
+core --> storage : Encrypted prescription PDFs
+@enduml

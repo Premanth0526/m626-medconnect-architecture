@@ -1,0 +1,26 @@
+@startuml MedConnect_Consultation
+actor Clinician
+actor Patient
+participant "Clinician Workspace" as UI
+participant "API Gateway" as Gateway
+participant "Teleconsultation Service" as Video
+participant "Clinical Records Service" as Records
+database "PostgreSQL" as DB
+queue "RabbitMQ" as MQ
+participant "Notification Worker" as Notify
+
+Clinician -> UI: Open confirmed appointment
+UI -> Gateway: Start consultation
+Gateway -> Video: Authorize and create room
+Video --> Gateway: Short-lived room token (production design)
+Gateway --> UI: Room details
+UI -> Patient: Send secure join invitation
+Patient -> Video: Join browser video room
+Clinician -> UI: Enter SOAP notes
+UI -> Gateway: Save notes and e-prescription
+Gateway -> Records: Persist clinical encounter
+Records -> DB: Store encounter and prescription
+Records -> MQ: Publish prescription event
+MQ -> Notify: Consume event
+Notify --> Patient: Notify patient (SMS/email)
+@enduml

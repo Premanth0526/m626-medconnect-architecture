@@ -1,0 +1,34 @@
+@startuml MedConnect_Containers
+left to right direction
+actor Patient
+actor Clinician
+actor "Clinic Administrator" as Admin
+rectangle "MedConnect" {
+  component "Patient Portal\nReact SPA" as patientui
+  component "Clinician Workspace\nReact SPA" as clinicianui
+  component "API Gateway\nHTTPS, JWT validation, rate limits" as gateway
+  component "Identity & Clinic Service" as identity
+  component "Appointment & Scheduling Service" as appointments
+  component "Teleconsultation Signalling Service\nWebRTC signalling" as video
+  component "Clinical Records &\nE-Prescription Service" as records
+  component "Notification Worker" as worker
+  database "PostgreSQL\nTransactional data + tenant isolation" as db
+  component "Redis\nSlot locks / cache" as redis
+  queue "RabbitMQ\nDomain events" as rabbit
+}
+Patient --> patientui
+Clinician --> clinicianui
+Admin --> clinicianui
+patientui --> gateway
+clinicianui --> gateway
+gateway --> identity
+gateway --> appointments
+gateway --> video
+gateway --> records
+appointments --> db
+appointments --> redis
+records --> db
+appointments --> rabbit
+records --> rabbit
+rabbit --> worker
+@enduml

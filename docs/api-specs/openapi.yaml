@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: MedConnect API
+  version: 1.0.0
+  description: Educational API contract for the MedConnect architecture prototype.
+servers:
+  - url: http://localhost:3000
+paths:
+  /health:
+    get:
+      summary: API health check
+      responses:
+        '200':
+          description: Service is healthy
+  /api/appointments:
+    get:
+      summary: List appointments for the demo clinic
+      responses:
+        '200':
+          description: Appointment list
+    post:
+      summary: Create an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+      responses:
+        '201':
+          description: Appointment created
+        '400':
+          description: Invalid input
+  /api/consultations/{appointmentId}/start:
+    post:
+      summary: Start a clinician consultation
+      parameters:
+        - in: path
+          name: appointmentId
+          required: true
+          schema: { type: integer }
+      responses:
+        '201':
+          description: Consultation started (demo room identifier)
+        '403':
+          description: Clinician role required
+  /api/consultations/{appointmentId}/complete:
+    post:
+      summary: Complete a consultation and save notes
+      parameters:
+        - in: path
+          name: appointmentId
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notes: { type: string }
+      responses:
+        '200':
+          description: Consultation completed
+  /api/prescriptions:
+    get:
+      summary: List prescription records
+      responses:
+        '200':
+          description: Prescription list
+    post:
+      summary: Create a demo prescription record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrescriptionInput'
+      responses:
+        '201':
+          description: Record created
+components:
+  schemas:
+    AppointmentInput:
+      type: object
+      required: [patientName, clinicianName, scheduledAt]
+      properties:
+        patientName: { type: string }
+        clinicianName: { type: string }
+        scheduledAt: { type: string, format: date-time }
+        type: { type: string, enum: [VIDEO, IN_PERSON] }
+    PrescriptionInput:
+      type: object
+      required: [appointmentId, patientName, medication, instructions]
+      properties:
+        appointmentId: { type: integer }
+        patientName: { type: string }
+        medication: { type: string }
+        instructions: { type: string }
